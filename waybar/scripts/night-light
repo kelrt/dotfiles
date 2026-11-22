@@ -1,0 +1,33 @@
+#!/bin/sh
+# Night light (custom/night-light in ../config.jsonc). wlsunset warms the screen from 20:00 until it
+# is fully warm (2700 K) at 23:00, and fades back to normal between 04:30 and 07:30.
+#   night-light          print the button's state for waybar
+#   night-light start    start it if it isn't running (sway runs this at login)
+#   night-light toggle   off for an hour (to show someone something), or back on now
+# Off means wlsunset is stopped, which gives normal colours back at once.
+start() { pgrep -x wlsunset >/dev/null || setsid wlsunset -t 2700 -s 20:00 -d 10800 -S 07:30 >/dev/null 2>&1 & }
+redraw() { sleep .2; pkill -RTMIN+10 -x waybar 2>/dev/null; }   # every bar redraws the button
+
+case $1 in
+start) start; exit ;;
+toggle)
+    if pgrep -x wlsunset >/dev/null; then
+        pkill -x wlsunset
+        setsid "$0" resume $(( $(date +%s) + 3600 )) >/dev/null 2>&1 &
+    else
+        pkill -f "$0 resume"; start
+    fi
+    redraw; exit ;;
+resume)  # checks the clock, since a plain "sleep 3600" would not count time the lid was shut
+    while [ "$(date +%s)" -lt "$2" ]; do
+        swaymsg -q -t get_version 2>/dev/null || exit   # sway is gone
+        sleep 30
+    done
+    start; redraw; exit ;;
+esac
+
+if pgrep -x wlsunset >/dev/null; then
+    echo '{"alt": "on", "class": "on", "tooltip": "Night light on: warms from 20:00, fully warm by 23:00.\nClick to turn it off for an hour."}'
+else
+    echo '{"alt": "off", "class": "off", "tooltip": "Night light off. It comes back on by itself within an hour.\nClick to turn it back on now."}'
+fi

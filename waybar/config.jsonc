@@ -58,6 +58,7 @@
       "power-profiles-daemon",
       "custom/charge",
       "custom/keep-awake",
+      "custom/night-light",
       "custom/wallpicker",
       "custom/maintenance",
       "custom/claude",
@@ -203,6 +204,17 @@
     "signal": 9,
     "format": "{icon}",
     "format-icons": { "activated": "", "deactivated": "" }
+  },
+
+  // scripts/night-light: warm screen in the evening; click to turn it off for an hour.
+  "custom/night-light": {
+    "exec": "/home/relz/.config/waybar/scripts/night-light",
+    "on-click": "/home/relz/.config/waybar/scripts/night-light toggle",
+    "return-type": "json",
+    "interval": 60,
+    "signal": 10,
+    "format": "{icon}",
+    "format-icons": { "on": "󰖔", "off": "󰖨" }
   },
 
   "custom/wallpicker": {
