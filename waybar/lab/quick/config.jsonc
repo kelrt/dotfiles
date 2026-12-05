@@ -60,7 +60,7 @@
     "modules": [{ "type": "screenshare" }, { "type": "audio-in" }]
   },
   "custom/reboot": {
-    "exec": "/home/relz/.config/waybar/lab/shared/scripts/reboot-needed",
+    "exec": "/home/relz/.config/waybar/scripts/reboot-needed",
     "return-type": "json",
     "interval": 600
   },
@@ -140,10 +140,10 @@
     "on-click": "/home/relz/.config/waybar/lab/shared/scripts/power-profile cycle"
   },
   "custom/charge": {
-    "exec": "/home/relz/.config/waybar/lab/shared/scripts/charge-limit",
+    "exec": "/home/relz/.config/waybar/scripts/charge-limit",
     "return-type": "json",
     "interval": 10,
-    "on-click": "/home/relz/.config/waybar/lab/shared/scripts/charge-limit toggle"
+    "on-click": "/home/relz/.config/waybar/scripts/charge-limit toggle"
   },
   "inhibitor": {
     "what": ["idle", "sleep"],
@@ -157,6 +157,6 @@
   "custom/power": {
     "format": "",
     "tooltip-format": "Lock, suspend, reboot...",
-    "on-click": "/home/relz/.config/waybar/lab/shared/scripts/power-menu"
+    "on-click": "/home/relz/.config/waybar/scripts/power-menu"
   }
 }

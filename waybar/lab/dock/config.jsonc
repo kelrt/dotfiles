@@ -58,6 +58,6 @@
   "custom/power": {
     "format": "",
     "tooltip-format": "Lock, suspend, reboot...",
-    "on-click": "/home/relz/.config/waybar/lab/shared/scripts/power-menu"
+    "on-click": "/home/relz/.config/waybar/scripts/power-menu"
   }
 }

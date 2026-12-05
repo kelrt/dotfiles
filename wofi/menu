@@ -1,0 +1,15 @@
+#!/bin/sh
+# Every wofi menu starts here. If one is already open this closes it instead, so pressing the
+# same key or button again dismisses it.
+#
+# close_on_focus_loss in the config is what makes a click outside close wofi. Sway also moves
+# focus when the pointer crosses onto a window, which would close it too, so focus_follows_mouse
+# is off while a menu is open. A click is then the only thing that moves focus.
+WOFI=${WOFI:-wofi}  # the tests use another name, so they can't reach a real menu
+
+pkill -x "$WOFI" && exit
+swaymsg -q focus_follows_mouse no
+"$WOFI" "$@"
+code=$?
+swaymsg -q focus_follows_mouse yes
+exit $code

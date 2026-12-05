@@ -19,6 +19,10 @@ OUT=${XDG_RUNTIME_DIR:-/tmp}/side-bar-test
 mkdir -p "$OUT/bin"
 python3 "$H/make-safe.py" "$OUT" >/dev/null || exit 1
 ln -sf /usr/bin/wofi "$OUT/bin/twofi"   # same program, another name, so pkill can't reach a real menu
+# The bar tests are written for a bar on the left edge; the bar is on the right, so they run mirrored:
+# vptr.py flips the pointer's x and mgrim.py stands in for grim and flips the screenshots back.
+rm -f "$OUT/bin/grim"
+case ${1:-hover} in hover | tray | crab) export MIRROR=1; ln -sf "$H/mgrim.py" "$OUT/bin/grim" ;; esac
 H=$H OUT=$OUT SCENARIO=$H/${1:-hover}-test.sh PATH=$OUT/bin:$PATH timeout 540 env -u WAYLAND_DISPLAY -u SWAYSOCK -u I3SOCK -u DISPLAY \
     WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1 \
     sway -c "$H/test.conf" >"$OUT/sway.log" 2>&1

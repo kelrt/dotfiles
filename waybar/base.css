@@ -1,4 +1,4 @@
-/* Shared by all lab bars. Colours come from your matugen output, read-only. */
+/* Shared by the main bar and the lab bars. Colours come from your matugen output, read-only. */
 @import url("/home/relz/.config/waybar/colors.css");
 
 * {

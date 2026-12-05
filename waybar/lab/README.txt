@@ -1,8 +1,8 @@
-Waybar lab: bars to try, the volume/brightness popup and the tests.
-Your main bar is one level up: ~/.config/waybar/config.jsonc, style.css and reveal.py.
-It still uses two folders here, so keep them: shared/ (its button scripts, lab.css, the crab
-pictures) and osd/ (the popup, which sway starts). If you delete those, the bar's buttons and
-the popup go with them.
+Waybar lab: bars to try and the tests.
+Your main bar is one level up: ~/.config/waybar/config.jsonc, style.css, base.css and reveal.py,
+with its button scripts and the volume/brightness popup (osd.py) in scripts/ and the crab
+pictures in img/. Nothing in the main bar uses this folder. The lab bars share base.css with it,
+and shared/ holds the scripts only they use.
 
 TRY ONE
   ~/.config/waybar/lab/try quick
@@ -28,7 +28,7 @@ THE BARS
           when it starts, and its mpris module has crashed waybar before (audit finding F7).
 
 THE MAIN BAR
-  On the left, hidden until you rest the pointer on the screen edge for a moment. It closes
+  On the right, hidden until you rest the pointer on the screen edge for a moment. It closes
   0.6 s after the pointer leaves, and waits while a wofi menu is open. Under the workspaces are
   the calculator, notes and Bitwarden: a click does the same as $mod+c, $mod+n and $mod+b, which
   start the app first if it isn't running (after a crash, say), and a right click restarts it. A
@@ -39,10 +39,11 @@ THE MAIN BAR
   A music note sits below the crab while something is playing, dimmed while it is paused,
   and it is gone once the player stops or closes. Click it to play or pause, right-click for
   the next song, middle-click for the previous one; scrolling on it skips too. It controls the
-  player you used last. Hover the sliders icon near the bottom for a drawer with the tray; it
+  player you used last. A green padlock below it means a VPN is up; hover it for the country's
+  flag and the tunnel's address, click it to turn the VPN off. It turns orange if both VPNs are up. Hover the sliders icon near the bottom for a drawer with the tray; it
   closes when the pointer leaves. Wi-Fi and Bluetooth are nm-applet's and blueman's icons in
-  that tray. Click the dots at the top of that drawer for everything else: VPN, sound, power profile, charge limit,
-  keep awake, wallpaper, maintenance, Claude and the power menu. The dots stay open until you
+  that tray. Click the dots at the top of that drawer for everything else: sound, power profile, charge limit,
+  keep awake, night light, wallpaper, maintenance and Claude ($mod+Shift+e is the power menu). The dots stay open until you
   click them again, even after the bar closes. Click sound
   for pavucontrol, right-click it to mute, scroll on it for volume. The clock and crab slide up a
   little while the dots are open, because that drawer needs the room.
@@ -101,7 +102,7 @@ GOOD TO KNOW
   - Your backup button includes this folder, because it mirrors all of ~/.config/waybar.
   - test/go checks the main bar's hover behaviour in a private, invisible sway. Run it after
     changing config.jsonc or reveal.py. test/go tray does the same for tray menus, test/go popup
-    for osd/osd.py, test/go menu for ~/.config/wofi/menu, test/go battery for power saver at
+    for scripts/osd.py, test/go menu for ~/.config/wofi/menu, test/go battery for power saver at
     20%, test/go search for what wofi puts first, test/go notify for ~/.config/dunst/dunstrc, and
     test/go crab for the crab's colours, test/go scratch for $mod+minus, test/go music for
     when the music note shows, test/go scratchapp for the three app buttons and keys, and

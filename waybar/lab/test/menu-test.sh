@@ -25,7 +25,7 @@ list & sleep 1.2; check "a menu opens" "$(menus)" 1
 ptr abs 320 340; sleep .5; check "pointer moves inside a window" "$(menus)" 1
 ptr abs 1500 300; sleep .6; check "pointer crosses onto another window" "$(menus)" 1
 ptr abs 960 600; sleep .4; ptr abs 1500 900; sleep .5; check "pointer crosses the menu and leaves" "$(menus)" 1
-python3 $HOME/.config/waybar/lab/osd/osd.py --demo volume 50 & sleep 2.1; check "the volume popup comes and goes" "$(menus)" 1
+python3 $HOME/.config/waybar/scripts/osd.py --demo volume 50 & sleep 2.1; check "the volume popup comes and goes" "$(menus)" 1
 ptr abs 960 600; sleep .4; ptr click left; sleep .5; check "one click on a row keeps it open" "$(menus)" 1
 
 say "--- closes"

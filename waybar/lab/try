@@ -13,7 +13,7 @@ BAR=$(dirname "$LAB")   # the main bar's files sit one level up
 
 case $1 in
 quick | power | dock | old | side) ;;
-osd) exec python3 "$LAB/osd/osd.py" ;;
+osd) exec python3 "$BAR/scripts/osd.py" ;;
 *)
     sed -n '2,10p' "$0" | cut -c3-
     exit 2
@@ -21,8 +21,8 @@ osd) exec python3 "$LAB/osd/osd.py" ;;
 esac
 
 # Skip the popup if it's already running, for example from sway: two would draw over each other.
-if ! pgrep -f 'python3 .*osd/osd\.py' >/dev/null; then
-    python3 "$LAB/osd/osd.py" &
+if ! pgrep -f 'python3 .*scripts/osd\.py' >/dev/null; then
+    python3 "$BAR/scripts/osd.py" &
     OSD=$!
     trap 'kill "$OSD" 2>/dev/null' EXIT INT TERM HUP
 fi

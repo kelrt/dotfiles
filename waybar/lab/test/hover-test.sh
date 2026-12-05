@@ -31,7 +31,8 @@ export WOFI=twofi   # reveal.py watches for this name instead of a real menu
 
 swaymsg -q workspace 3; open_win fs; swaymsg -q fullscreen enable
 swaymsg -q workspace 2; open_win two
-swaymsg -q workspace 1; open_win left; open_win right
+# Run mirrored (see go): "right" opens first so it lands on the right of the screen, which the mirror shows as left.
+swaymsg -q workspace 1; open_win right; open_win left
 # The three scratchpad apps, marked the way sway/includes/window_rules marks them.
 for m in calc notes bw; do open_win $m; swaymsg -q "[title=\"^$m\$\"] mark $m, floating enable, move scratchpad"; done
 mkfifo ptr; python3 $H/vptr.py < ptr > vptr.log 2>&1 & VP=$!
@@ -289,10 +290,10 @@ MORE=$(new_rows 05b.png 06b.png | awk -v l=$LEADER '$1 < l'); say "rows the seco
 check "the dots stay under the pointer" "$(rows_of 06b.png | tr ' ' '\n' | awk -v l=$LEADER '$1 > l - 6 && $1 < l + 6' | wc -l)" 1
 say "note: Rust moves $((CLOSEDROW-$(rust_row))) px up while both drawers are open"
 OPEN=$(above 06b.png)
-# Counted up from the dots: power, Claude, maintenance, wallpaper, keep awake, charge, profile, volume.
+# Counted up from the dots: Claude (opens a test menu, see make-safe.py), maintenance, wallpaper, night light, keep awake, charge, profile, volume.
 ABOVE=$(rows_of 06b.png | tr ' ' '\n' | awk -v l=$LEADER '$1 < l - 6')
 POWER=$(echo "$ABOVE" | tail -1); VOL=$(echo "$ABOVE" | tail -8 | head -1)
-say "power button y=$POWER, volume y=$VOL"
+say "menu button y=$POWER, volume y=$VOL"
 ptr abs 36 $POWER; sleep .4; grim 06d.png
 check "both stay open along the second drawer's buttons" "$(above 06d.png)" "$OPEN"
 ptr abs 36 $VOL; sleep .3; ptr click left; sleep .5
@@ -312,11 +313,11 @@ check "next time, the second drawer is still open" "$(above 07a.png)" "$OPEN"
 ptr abs 1400 600; sleep $CLOSE; check "bar closes again" "$(state $CLOSED)" closed
 
 say "--- a menu opened from the bar stays until Esc or a click, and holds the bar"
-# The second drawer is still open from above, so hovering the sliders shows the power button.
+# The second drawer is still open from above, so hovering the sliders shows the menu button.
 to_power() { ptr abs 36 $TOG; sleep .5; vwalk $TOG $POWER; sleep .25; ptr click left; sleep 1.2; }
 ptr abs 0 500; sleep .5
 to_power
-check "power button opens the menu" "$(menus)" 1
+check "menu button opens the menu" "$(menus)" 1
 walk $POWER 70 100 130 170 210 300; sleep .4
 check "menu stays when the pointer leaves the bar" "$(menus)" 1
 ptr abs 1400 600; sleep .4
@@ -352,13 +353,18 @@ check "that leaves the bar closed" "$(state $CLOSED)" closed
 kbd esc; sleep .6
 
 say "--- second screen"
-swaymsg -q create_output; sleep 1.5
+# The mirror (see go) needs the second screen on the far side of the bar's screen: on the left.
+# Positions go in before it appears: reveal.py reads the layout when a screen comes or goes, not
+# when one is moved later.
+swaymsg -q output HEADLESS-2 pos 0 0, output HEADLESS-1 pos 1920 0, create_output; sleep 1.5
 ptr size 3840 1200
 ptr abs 1920 500; sleep .7; check "no edge on the inner side of the second screen" "$(state $CLOSED)" closed
 ptr abs 0 500; sleep .7; check "main edge still works" "$(state $CLOSED)" open
 ptr abs 2500 600; sleep $CLOSE; check "leaving onto the second screen closes it" "$(state $CLOSED)" closed
 ptr abs 0 500; sleep .7; ptr abs 1400 600; sleep .3
 swaymsg -q output HEADLESS-2 unplug; sleep .9
+# HEADLESS-1 stays at x=1920; vptr and mgrim follow the layout. Moving it back would make waybar
+# redraw the bar shown while reveal.py thinks it's closed (waybar's behaviour, either side).
 ptr size 1920 1200
 sleep 1; check "screen unplugged during the wait: not stuck open" "$(state $CLOSED)" closed
 ptr abs 1400 600; sleep .2; ptr abs 0 500; sleep .7; check "works after the screen is unplugged" "$(state $CLOSED)" open

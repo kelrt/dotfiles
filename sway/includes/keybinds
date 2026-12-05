@@ -3,7 +3,7 @@ bindsym $mod+Return exec $term
 bindsym $mod+d exec $menu
 bindsym $mod+Shift+q kill
 bindsym $mod+Shift+c reload
-bindsym $mod+Shift+e exec ~/.config/waybar/lab/shared/scripts/power-menu
+bindsym $mod+Shift+e exec ~/.config/waybar/scripts/power-menu
 
 bindsym $win+l exec hyprlock
 

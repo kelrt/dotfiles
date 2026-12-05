@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Set the wallpaper and recolour the bar from it with matugen.
+#   wallpaper pick        choose from ~/Pictures/wallpapers in a wofi menu (bar button, left click)
+#   wallpaper random      a random one from that folder (bar button, right click)
+#   wallpaper try FILE    any image, for this session only (Thunar's "Try as wallpaper" action):
+#                         login keeps the last pick, and the next pick replaces it all
+export PATH="$HOME/.cargo/bin:$PATH"   # matugen lives here; Thunar may not have it in PATH
+DIR="$HOME/Pictures/wallpapers"
+
+set_wall() {   # set_wall IMAGE [keep]
+    swaymsg "output * bg '$1' fill" >/dev/null ||
+        { notify-send "Wallpaper" "sway refused: $1"; exit 1; }
+    # sway/config loads this link at login, so the next login shows this picture too
+    [[ $2 == keep ]] && ln -sfn "$1" "$HOME/.config/sway/wallpaper"
+    matugen image "$1" --prefer saturation ||
+        notify-send "Wallpaper" "matugen failed, colours not updated"
+}
+
+case $1 in
+pick)
+    choice=$(ls -1 "$DIR" | ~/.config/wofi/menu --show dmenu --prompt "Select Wallpaper:" -i)
+    [[ -n $choice ]] && set_wall "$DIR/$choice" keep ;;
+random)
+    set_wall "$(find "$DIR" -maxdepth 1 -type f | shuf -n 1)" keep ;;
+try)
+    file=$(realpath -- "$2") || exit 1
+    set_wall "$file" ;;
+*)
+    sed -n '2,6p' "$0" | cut -c3-; exit 2 ;;
+esac

@@ -1,0 +1,57 @@
+# Notifications. Colours are the Noctua set from ~/.config/wofi/style.css.
+# Apply changes with: dunstctl reload
+# Bring back the last one you missed with: dunstctl history-pop
+
+[global]
+    origin = top-right
+    offset = (12, 12)
+    width = 340
+    height = (0, 200)
+    notification_limit = 5
+    padding = 12
+    horizontal_padding = 14
+    text_icon_padding = 12
+    gap_size = 6
+    frame_width = 2
+    separator_height = 0
+    corner_radius = 12
+    font = Noto Sans 11
+    format = "<b>%s</b>\n%b"
+    vertical_alignment = center
+    min_icon_size = 32
+    max_icon_size = 56
+    icon_corner_radius = 8
+    icon_theme = Adwaita
+    enable_recursive_icon_lookup = true
+    highlight = "#b3623a"
+
+[urgency_low]
+    background = "#eadcc4"
+    foreground = "#3b2519"
+    frame_color = "#cdb596"
+    timeout = 3
+
+[urgency_normal]
+    background = "#eadcc4"
+    foreground = "#3b2519"
+    frame_color = "#6b4230"
+    timeout = 5
+
+# Stays until clicked, like the low battery warning should.
+[urgency_critical]
+    background = "#b3623a"
+    foreground = "#f4ead8"
+    frame_color = "#3b2519"
+    timeout = 0
+
+# A notification under the mouse pointer doesn't time out; its timer resumes when the pointer
+# leaves. dunst files this under experimental, and it only works on Wayland.
+[experimental]
+    pause_on_mouse_over = true
+
+# Audacious marks its song notifications "transient" (other apps can too), and dunst never pauses
+# a transient one under the pointer. This takes the mark off, so every notification pauses. The
+# mark's only other effect is skipping idle_threshold, which is off here.
+[hover_pauses_transient_too]
+    match_transient = yes
+    set_transient = no

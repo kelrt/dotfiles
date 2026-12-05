@@ -1,0 +1,47 @@
+#!/bin/bash
+# The bar's VPN padlock (custom/vpn in ../config.jsonc): one line of JSON per change.
+# The text is empty while no WireGuard VPN is up, which hides the button. The class names the
+# country, and style.css swaps the padlock for that flag on hover (img/flag-*.png). Two VPNs up at
+# once get the class "both", in orange: both claim all traffic, but only one carries it.
+# It sleeps on nmcli monitor instead of polling; pdeathsig stops nmcli along with this script.
+#   vpn       run by the bar
+#   vpn off   bring down every WireGuard VPN that is up (a click on the padlock)
+declare -A FLAG=([vpn-usa]=🇺🇸 [vpn-roman]=🇷🇴)
+declare -A CLASS=([vpn-usa]=us [vpn-roman]=ro)
+
+if [[ $1 == off ]]; then
+    nmcli -t -f NAME,TYPE connection show --active 2>/dev/null | while IFS=: read -r name type; do
+        [[ $type == wireguard ]] || continue
+        nmcli connection down "$name" >/dev/null 2>&1 || notify-send "VPN" "Could not turn off $name"
+    done
+    exit
+fi
+
+status() {
+    local name type dev ip count=0 class= tip=
+    while IFS=: read -r name type dev; do
+        [[ $type == wireguard ]] || continue
+        ip=$(nmcli -g IP4.ADDRESS device show "$dev" 2>/dev/null | head -n 1)
+        tip+="${tip:+$'\n'}${FLAG[$name]:-🔒} $name  ${ip%/*}"
+        class=${CLASS[$name]:-other}
+        count=$((count + 1))
+    done < <(nmcli -t -f NAME,TYPE,DEVICE connection show --active 2>/dev/null)
+
+    if ((count == 0)); then
+        echo '{"text": ""}'
+        return
+    fi
+    if ((count > 1)); then
+        class=both
+        tip+=$'\n'"Two VPNs are up: only one carries your traffic."
+    fi
+    jq -cn --arg class "$class" --arg tip "$tip" '{text: "", class: $class, tooltip: $tip}'
+}
+
+last=$(status)
+echo "$last"
+setpriv --pdeathsig TERM nmcli monitor 2>/dev/null | while read -r _; do
+    now=$(status)
+    [[ $now == "$last" ]] || echo "$now"
+    last=$now
+done

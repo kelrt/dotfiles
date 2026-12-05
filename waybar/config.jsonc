@@ -1,9 +1,9 @@
-// The main bar: on the left, hidden until you rest the pointer on the screen edge.
-// sway/config starts it through reveal.py, which opens and closes it. The previous bar is in
-// lab/old. Module scripts and the shared CSS are in lab/shared, so keep that folder.
+// The main bar: on the right, hidden until you rest the pointer on the screen edge.
+// sway/config starts it through reveal.py, which opens and closes it. Button scripts are in
+// scripts/, the crab pictures in img/. The previous bar is in lab/old.
 {
   "layer": "overlay",
-  "position": "left",
+  "position": "right",
   "width": 64, // BAR_WIDTH in reveal.py must match
   "exclusive": false,
   "spacing": 0,
@@ -30,7 +30,7 @@
     "image#bitwarden",
     "custom/scratchpad"
   ],
-  "modules-center": ["clock", "custom/rust", "custom/music"],
+  "modules-center": ["clock", "custom/rust", "custom/music", "custom/vpn"],
   // Alerts stay outside the drawer. They only appear when there is something to see.
   "modules-right": [
     "privacy",
@@ -53,7 +53,6 @@
     "drawer": { "transition-duration": 220, "transition-left-to-right": false, "click-to-reveal": true },
     "modules": [
       "custom/more",
-      "network#vpn",
       "pulseaudio",
       "power-profiles-daemon",
       "custom/charge",
@@ -61,8 +60,7 @@
       "custom/night-light",
       "custom/wallpicker",
       "custom/maintenance",
-      "custom/claude",
-      "custom/power"
+      "custom/claude"
     ]
   },
   "custom/drawer-toggle": {
@@ -105,9 +103,9 @@
   },
   // Empty unless something else is in the scratchpad. Click to bring that window back.
   "custom/scratchpad": {
-    "exec": "/home/relz/.config/waybar/lab/shared/scripts/scratchpad-others",
+    "exec": "/home/relz/.config/waybar/scripts/scratchpad-others",
     "return-type": "json",
-    "on-click": "/home/relz/.config/waybar/lab/shared/scripts/scratchpad-others show"
+    "on-click": "/home/relz/.config/waybar/scripts/scratchpad-others show"
   },
   "sway/mode": { "format": "{}", "rotate": 270 },
   // The script sends the Rust logo. A blank here hides it, and style.css draws the crab. Colours and tooltip still come from the script's status.
@@ -125,7 +123,7 @@
     "modules": [{ "type": "screenshare" }, { "type": "audio-in" }]
   },
   "custom/reboot": {
-    "exec": "/home/relz/.config/waybar/lab/shared/scripts/reboot-needed",
+    "exec": "/home/relz/.config/waybar/scripts/reboot-needed",
     "return-type": "json",
     "interval": 600
   },
@@ -158,11 +156,16 @@
   },
   "tray": { "icon-size": 18, "spacing": 8 },
 
-  "network#vpn": {
-    "interface": "vpn-*",
-    "format": "",
-    "format-disconnected": "",
-    "tooltip-format": "{ifname}: {ipaddr}"
+  // Below the music note while a VPN is up, gone otherwise. Hover shows the country's flag
+  // (style.css) and the tunnel's address; orange if both are up. scripts/vpn decides.
+  // Click: turn the VPN off (both, if both are up). The wake script starts vpn-usa again after
+  // the next wake or Wi-Fi reconnect.
+  "custom/vpn": {
+    "exec": "/home/relz/.config/waybar/scripts/vpn",
+    "on-click": "/home/relz/.config/waybar/scripts/vpn off",
+    "return-type": "json",
+    "restart-interval": 10,
+    "hide-empty-text": true
   },
 
   "pulseaudio": {
@@ -188,10 +191,10 @@
     }
   },
   "custom/charge": {
-    "exec": "/home/relz/.config/waybar/lab/shared/scripts/charge-limit",
+    "exec": "/home/relz/.config/waybar/scripts/charge-limit",
     "return-type": "json",
     "interval": 60,
-    "on-click": "/home/relz/.config/waybar/lab/shared/scripts/charge-limit toggle"
+    "on-click": "/home/relz/.config/waybar/scripts/charge-limit toggle"
   },
   // Keep awake: no lock, screen-off or sleep while idle. waybar's own inhibitor module stopped
   // working once a screen was unplugged (it closed a shared D-Bus connection), so this runs
@@ -207,6 +210,7 @@
   },
 
   // scripts/night-light: warm screen in the evening; click to turn it off for an hour.
+  // Moon while it is on, sun while it is off (Font Awesome; the old icons needed a Nerd Font).
   "custom/night-light": {
     "exec": "/home/relz/.config/waybar/scripts/night-light",
     "on-click": "/home/relz/.config/waybar/scripts/night-light toggle",
@@ -214,15 +218,14 @@
     "interval": 60,
     "signal": 10,
     "format": "{icon}",
-    "format-icons": { "on": "󰖔", "off": "󰖨" }
+    "format-icons": { "on": "", "off": "" }
   },
 
   "custom/wallpicker": {
     "format": "",
-    "tooltip-format": "Left: Wofi menu\nRight: Random wallpaper\nMiddle: Edit wal_tester.sh",
-    "on-click": "/home/relz/.config/waybar/scripts/wal_picker.sh",
-    "on-click-right": "/home/relz/.config/waybar/scripts/random_wall.sh",
-    "on-click-middle": "foot nvim /home/relz/.config/waybar/scripts/wal_picker.sh"
+    "tooltip-format": "Left: pick a wallpaper\nRight: random wallpaper",
+    "on-click": "/home/relz/.config/waybar/scripts/wallpaper pick",
+    "on-click-right": "/home/relz/.config/waybar/scripts/wallpaper random"
   },
   "custom/maintenance": {
     "format": "",
@@ -263,10 +266,5 @@
       "on-click": "shift_down",
       "on-click-right": "shift_up"
     }
-  },
-  "custom/power": {
-    "format": "",
-    "tooltip-format": "Suspend, reboot...",
-    "on-click": "/home/relz/.config/waybar/lab/shared/scripts/power-menu"
   }
 }

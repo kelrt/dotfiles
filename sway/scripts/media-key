@@ -1,0 +1,22 @@
+#!/bin/sh
+# Ctrl+PgUp/PgDn on the laptop keyboard (sway/includes/fn-keys): previous/next track in Spotify or
+# Audacious only, so a browser tab with sound can't take the keys.
+#   media-key previous | next
+# The one that is playing gets it; if neither is, Spotify comes before Audacious.
+# Each press is logged with the player it went to, to find out why the keys sometimes seemed to
+# do nothing (2026-12-04). No line for a press means sway never ran this. Keeps the last 200 lines.
+LOG="$HOME/.config/sway/media-key.log"
+target=
+for p in spotify audacious; do
+    status=$(playerctl -p "$p" status 2>/dev/null) || continue
+    [ -z "$target" ] && target=$p
+    [ "$status" = Playing ] && { target=$p; break; }
+done
+if [ -n "$target" ]; then
+    playerctl -p "$target" "$1" 2>/dev/null
+    result=$?
+else
+    result=none
+fi
+echo "$(date '+%F %T') $1 -> ${target:-no music player} (exit $result; players: $(playerctl -l 2>/dev/null | tr '\n' ' '))" >> "$LOG"
+tail -n 200 "$LOG" > "$LOG.tmp" && mv "$LOG.tmp" "$LOG"

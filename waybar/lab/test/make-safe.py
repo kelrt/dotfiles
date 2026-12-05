@@ -9,6 +9,8 @@ shutil.rmtree(dst, ignore_errors=True)
 shutil.copytree(src, dst, ignore=shutil.ignore_patterns("previews", "test", "__pycache__", "side"))
 for name in ("config.jsonc", "style.css", "reveal.py"):
     shutil.copy(os.path.join(main, name), os.path.join(scr, name))
+# style.css finds the crab pictures in img/ next to itself.
+shutil.copytree(os.path.join(os.path.dirname(src), "img"), os.path.join(scr, "img"), dirs_exist_ok=True)
 p = os.path.join(scr, "config.jsonc")
 text = open(p, encoding="utf8").read()
 text = re.sub(r"^\s*//.*$", "", text, flags=re.M)
@@ -28,11 +30,14 @@ for name in [n for n in c if n.startswith("image#")]:
         removed += 1
     if "scratch-app" in c[name].get("on-click", ""):
         c[name]["on-click"] = "SCRATCH_APP_DRY=1 " + c[name]["on-click"]
-# The power button opens a harmless two-row menu through the real wrapper.
-c["custom/power"]["on-click"] = (
+# The Claude button, at the top of the dots drawer, opens a harmless two-row menu through the real
+# wrapper instead of a terminal: the tests use it to check how a menu holds the bar.
+c["custom/claude"]["on-click"] = (
     "printf 'one\\ntwo\\n' | WOFI=twofi ~/.config/wofi/menu --dmenu --hide-search --lines 2"
     " --width 220 --cache-file /dev/null > " + os.path.join(scr, "run", "menu.out")
 )
+# The VPN padlock reads the real NetworkManager, so it would add a row whenever a VPN is up.
+c["modules-center"].remove("custom/vpn"); del c["custom/vpn"]
 # Tooltips on the two drawer buttons would drift into the screenshots of the rows.
 for m in ("custom/drawer-toggle", "custom/more"):
     c[m]["tooltip"] = False

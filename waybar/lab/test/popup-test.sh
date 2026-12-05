@@ -21,7 +21,7 @@ EOF
 chmod +x stub/*
 touch events
 echo "Volume: 0.50" > volume
-cp ~/.config/waybar/lab/osd/osd.py osd.py
+cp ~/.config/waybar/scripts/osd.py osd.py
 cp ~/.config/waybar/colors.css colors.css
 sed -i "s#^COLORS = .*#COLORS = \"$T/colors.css\"#" osd.py
 

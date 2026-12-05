@@ -20,7 +20,7 @@ smart_gaps on
 
 ### --- OUTPUT CON=+FIGURATION (MONITORS & WALLPAPER) ---
 # The wallpaper pickers point this link at each new pick, so login shows the picture the bar's
-# colours came from (waybar/scripts/wal_picker.sh and random_wall.sh). If the link is ever
+# colours came from (waybar/scripts/wallpaper pick and random). If the link is ever
 # missing, the colour at the end is used instead of an error at login.
 output * bg /home/relz/.config/sway/wallpaper fill #202020
 
@@ -79,7 +79,7 @@ exec fcitx5 -d
 exec sleep 2 && blueman-applet
 exec /usr/libexec/lxqt-policykit-agent
 exec sh ~/.config/sway/scripts/low-battery.sh
-exec python3 ~/.config/waybar/lab/osd/osd.py
+exec python3 ~/.config/waybar/scripts/osd.py
 exec ~/.config/waybar/scripts/night-light start
 
 # --- Custom Overrides ---

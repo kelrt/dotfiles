@@ -118,10 +118,9 @@
   },
   "custom/wallpicker": {
     "format": "",
-    "tooltip-format": "Left: Wofi menu\nRight: Random wallpaper\nMiddle: Edit wal_tester.sh",
-    "on-click": "/home/relz/.config/waybar/scripts/wal_picker.sh",
-    "on-click-right": "/home/relz/.config/waybar/scripts/random_wall.sh",
-    "on-click-middle": "foot nvim /home/relz/.config/waybar/scripts/wal_picker.sh"
+    "tooltip-format": "Left: pick a wallpaper\nRight: random wallpaper",
+    "on-click": "/home/relz/.config/waybar/scripts/wallpaper pick",
+    "on-click-right": "/home/relz/.config/waybar/scripts/wallpaper random"
   },
   "battery": {
     "states": {

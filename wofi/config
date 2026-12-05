@@ -1,0 +1,15 @@
+# Wofi settings. The look is in style.css next to this file.
+width=560
+height=476
+location=center
+insensitive=true
+allow_images=true
+image_size=30
+hide_scroll=true
+no_actions=true
+matching=multi-contains
+prompt=
+term=foot
+close_on_focus_loss=true
+layer=overlay
+drun-ignore_metadata=true

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Virtual pointer for a PRIVATE test compositor. Pure Wayland wire protocol, no dependencies.
-Reads lines from stdin: 'abs X Y', 'click left|right|middle', 'scroll N'."""
+Reads lines from stdin: 'abs X Y', 'click left|right|middle', 'scroll N'.
+With MIRROR=1 (set by ./go for the bar tests) x is mirrored: see mgrim.py."""
 import os, socket, struct, sys, time
 W, H = int(os.environ.get("VW", 1920)), int(os.environ.get("VH", 1200))
 if os.environ.get("WLR_BACKENDS") != "headless" or "SWAYSOCK" not in os.environ:
@@ -46,7 +47,8 @@ for line in sys.stdin:
     if p[0] == "size":
         W, H = int(p[1]), int(p[2])
     elif p[0] == "abs":
-        send(vp, 1, struct.pack("<IIIII", ms(), int(p[1]), int(p[2]), W, H)); send(vp, 4)
+        x = W - 1 - int(p[1]) if os.environ.get("MIRROR") else int(p[1])
+        send(vp, 1, struct.pack("<IIIII", ms(), x, int(p[2]), W, H)); send(vp, 4)
     elif p[0] == "click":
         b = {"left": 272, "right": 273, "middle": 274}[p[1]]
         send(vp, 2, struct.pack("<III", ms(), b, 1)); send(vp, 4)

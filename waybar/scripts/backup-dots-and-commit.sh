@@ -12,7 +12,7 @@ echo -e "${BLUE}===============================${NC}"
 # 1. Prepare target directories
 echo -e "\n${YELLOW}[*] Preparing directories...${NC}"
 REPO=~/Downloads/backups/dotfiles
-mkdir -p $REPO/{sway,waybar,nvim,fcitx5,matugen}
+mkdir -p $REPO/{sway,waybar,nvim,fcitx5,matugen,wofi,dunst,hypr}
 mkdir -p $REPO/terminal/foot
 mkdir -p $REPO/browsers/{firefox,librewolf}
 
@@ -24,6 +24,10 @@ rsync -a --delete ~/.config/nvim/ $REPO/nvim/
 rsync -a --delete ~/.config/fcitx5/ $REPO/fcitx5/
 rsync -a --delete ~/.config/matugen/ $REPO/matugen/
 rsync -a --delete ~/.config/foot/ $REPO/terminal/foot/
+rsync -a --delete ~/.config/wofi/ $REPO/wofi/
+rsync -a --delete ~/.config/dunst/ $REPO/dunst/
+# The lock screen images (13 MB) stay off GitHub; hyprlock.conf is what matters.
+rsync -a --delete --exclude lockscreen/ ~/.config/hypr/ $REPO/hypr/
 
 # 3. Copy standalone files
 echo -e "${YELLOW}[*] Copying standalone files...${NC}"

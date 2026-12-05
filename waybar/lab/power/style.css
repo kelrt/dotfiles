@@ -1,4 +1,4 @@
-@import url("../shared/lab.css");
+@import url("../../base.css");
 
 * {
     /* Name the text font first: Font Awesome has letter glyphs but no punctuation. */

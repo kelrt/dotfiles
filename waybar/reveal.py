@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Hover to reveal for a waybar on the left screen edge.
+"""Hover to reveal for a waybar on the right screen edge.
 
 Waybar has no auto-hide of its own, so this runs it as a child and tells it when to open:
 
@@ -7,7 +7,7 @@ Waybar has no auto-hide of its own, so this runs it as a child and tells it when
 
 A Wayland program can't ask where the pointer is, so two invisible surfaces sense it:
 
-  edge     a 1 px strip on the left of each screen. Resting on it opens the bar.
+  edge     a 1 px strip on the right of each screen. Resting on it opens the bar.
   catcher  the whole screen, only while the bar is open. It takes the pointer everywhere
            except the bar, so it sees the pointer leave. Then it swaps to taking the pointer
            only over the bar, so your windows work as usual and it sees the pointer come
@@ -55,8 +55,13 @@ SENSOR_EVENTS = Gdk.EventMask.ENTER_NOTIFY_MASK | Gdk.EventMask.LEAVE_NOTIFY_MAS
 ANY_BUTTON = (
     Gdk.ModifierType.BUTTON1_MASK | Gdk.ModifierType.BUTTON2_MASK | Gdk.ModifierType.BUTTON3_MASK
 )
-ON_BAR = cairo.Region(cairo.RectangleInt(0, 0, BAR_WIDTH, 1 << 15))
-OFF_BAR = cairo.Region(cairo.RectangleInt(BAR_WIDTH, 0, 1 << 15, 1 << 15))
+# The bar is the last BAR_WIDTH px of each catcher, which is as wide as its screen.
+def on_bar_region(width):
+    return cairo.Region(cairo.RectangleInt(width - BAR_WIDTH, 0, BAR_WIDTH, 1 << 15))
+
+
+def off_bar_region(width):
+    return cairo.Region(cairo.RectangleInt(0, 0, width - BAR_WIDTH, 1 << 15))
 
 
 def menu_open():
@@ -129,14 +134,14 @@ class Reveal:
             win.destroy()
         monitors = [self.display.get_monitor(i) for i in range(self.display.get_n_monitors())]
         rects = [monitor.get_geometry() for monitor in monitors]
-        # A screen with another one to its left has no wall to push the pointer against,
+        # A screen with another one to its right has no wall to push the pointer against,
         # so an edge there would only get in the way of crossing between screens.
         self.edges = [
             self.edge(monitor)
             for monitor, rect in zip(monitors, rects)
-            if not any(other.x + other.width == rect.x for other in rects)
+            if not any(other.x == rect.x + rect.width for other in rects)
         ]
-        self.catchers = [self.catcher(monitor) for monitor in monitors]
+        self.catchers = [self.catcher(monitor, rect.width) for monitor, rect in zip(monitors, rects)]
         self.show_all(self.edges)
         if self.state == HOVERED:
             self.show_all(self.catchers)
@@ -154,7 +159,7 @@ class Reveal:
         Shell.set_layer(win, layer)
         Shell.set_keyboard_mode(win, Shell.KeyboardMode.NONE)
         Shell.set_exclusive_zone(win, -1)  # ignore other bars' reserved space
-        for edge in (Shell.Edge.LEFT, Shell.Edge.TOP, Shell.Edge.BOTTOM):
+        for edge in (Shell.Edge.RIGHT, Shell.Edge.TOP, Shell.Edge.BOTTOM):
             Shell.set_anchor(win, edge, True)
         win.add_events(SENSOR_EVENTS)
         return win
@@ -166,10 +171,11 @@ class Reveal:
         win.connect("leave-notify-event", lambda *_: self.edge_left())
         return win
 
-    def catcher(self, monitor):
+    def catcher(self, monitor, width):
         win = self.sensor(monitor, "lab-catcher", Shell.Layer.OVERLAY)
-        Shell.set_anchor(win, Shell.Edge.RIGHT, True)
-        win.input_shape_combine_region(OFF_BAR)
+        Shell.set_anchor(win, Shell.Edge.LEFT, True)
+        win.screen_width = width
+        win.input_shape_combine_region(off_bar_region(width))
         win.add_events(
             Gdk.EventMask.POINTER_MOTION_MASK
             | Gdk.EventMask.BUTTON_PRESS_MASK
@@ -185,23 +191,24 @@ class Reveal:
         win.connect("button-release-event", lambda *_: self.button_released())
         return win
 
-    def watch(self, region):
+    def watch(self, on_bar):
         for win in self.catchers:
-            win.input_shape_combine_region(region)
+            region = on_bar_region if on_bar else off_bar_region
+            win.input_shape_combine_region(region(win.screen_width))
             win.queue_draw_area(0, 0, 1, 1)  # GTK only sends a new shape along with a redraw
 
-    def pointer_moved(self, _win, event):
+    def pointer_moved(self, win, event):
         if event.state & ANY_BUTTON:
             return
-        on_bar = event.x < BAR_WIDTH
+        on_bar = event.x >= win.screen_width - BAR_WIDTH
         if self.state == HOVERED and not on_bar:
             self.state = LEAVING
-            self.watch(ON_BAR)
+            self.watch(True)
             self.after(CLOSE_DELAY_MS, self.wait_over)
         elif self.state == LEAVING and on_bar:
             self.cancel()
             self.state = HOVERED
-            self.watch(OFF_BAR)
+            self.watch(False)
 
     def wait_over(self):
         if menu_open():
@@ -252,7 +259,7 @@ class Reveal:
 
     def hover_open(self):
         self.open(HOVERED)
-        self.watch(OFF_BAR)
+        self.watch(False)
         # Waybar moves up to the overlay layer as it opens. Mapping the catcher after that puts
         # it above the bar, where it has to be to see the pointer come back.
         self.after(BAR_SETTLE_MS, lambda: self.show_all(self.catchers))

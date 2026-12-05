@@ -21,5 +21,10 @@ bindsym XF86NotificationCenter exec fcitx5-remote -t
 # bindsym XF86Bluetooth exec playerctl play-pause
 # bindsym XF86Keyboard exec playerctl next
 
+# Ctrl+PgUp/PgDn on the laptop keyboard: previous/next track in Spotify or Audacious only (never a
+# browser). scripts/media-key logs each press to ~/.config/sway/media-key.log.
+bindsym --no-repeat --input-device=1:1:AT_Translated_Set_2_keyboard Ctrl+Prior exec ~/.config/sway/scripts/media-key previous
+bindsym --no-repeat --input-device=1:1:AT_Translated_Set_2_keyboard Ctrl+Next exec ~/.config/sway/scripts/media-key next
+
 # F12: Custom Star Key
 #bindsym XF86Favorites exec ~/.local/bin/sony-toggle.sh

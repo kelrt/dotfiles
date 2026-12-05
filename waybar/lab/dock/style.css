@@ -1,4 +1,4 @@
-@import url("../shared/lab.css");
+@import url("../../base.css");
 
 .modules-center {
     background: alpha(@surface, 0.82);

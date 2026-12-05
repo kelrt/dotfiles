@@ -1,0 +1,89 @@
+/* Noctua: cream body, brown accents, a little moss and terracotta.
+   Fixed colours, so it doesn't change with the wallpaper. */
+@define-color cream #eadcc4;
+@define-color cream_light #f4ead8;
+@define-color tan #cdb596;
+@define-color brown #6b4230;
+@define-color brown_dark #3b2519;
+@define-color moss #6f7a4f;
+@define-color terracotta #b3623a;
+
+* {
+    font-family: "Noto Sans", sans-serif;
+    font-size: 16px;
+}
+
+window {
+    background: transparent;
+}
+
+#outer-box {
+    margin: 10px;
+    padding: 16px;
+    background: @cream;
+    border: 3px solid @brown;
+    border-radius: 18px;
+}
+
+#input {
+    margin-bottom: 12px;
+    padding: 10px 14px;
+    color: @cream_light;
+    caret-color: @tan;
+    background: @brown;
+    border: none;
+    border-radius: 12px;
+    box-shadow: none;
+    outline: none;
+}
+
+#input:focus {
+    background: @brown_dark;
+}
+
+#input image {
+    color: @tan;
+}
+
+#input selection {
+    color: @brown_dark;
+    background: @tan;
+}
+
+#scroll {
+    background: transparent;
+}
+
+#inner-box {
+    background: transparent;
+}
+
+#entry {
+    margin: 1px 0;
+    padding: 7px 10px;
+    border-radius: 12px;
+    outline: none;
+}
+
+#entry:hover {
+    background: alpha(@brown, 0.14);
+}
+
+#entry:selected {
+    background: @brown;
+    box-shadow: inset 4px 0 0 @terracotta;
+}
+
+#text {
+    margin-left: 10px;
+    color: @brown_dark;
+}
+
+#text:selected {
+    color: @cream_light;
+    font-weight: bold;
+}
+
+#img {
+    margin-right: 4px;
+}
