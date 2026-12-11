@@ -2,6 +2,8 @@
 # The bar's keep-awake button (custom/keep-awake in ../config.jsonc).
 #   keep-awake          print the button's state for waybar
 #   keep-awake toggle   switch it on or off
+#   keep-awake off      switch it off if it is on: locking with alt+l, closing the lid and the power
+#                       menu's Suspend (sway/includes/keybinds, sway/config, scripts/power-menu)
 # While on, systemd-inhibit holds logind's idle and sleep locks. swayidle obeys the idle one, so
 # there is no screen lock, no screen-off and no suspend from idling. waybar's own inhibitor module
 # did the same, but when a screen was unplugged it closed its shared D-Bus connection, and every
@@ -14,11 +16,14 @@ on() {  # the pid file names a running systemd-inhibit (not a stale pid reused b
     pid=$(cat "$PIDFILE" 2>/dev/null) && [ -n "$pid" ] && grep -q systemd-inhibit "/proc/$pid/cmdline" 2>/dev/null
 }
 
-if [ "$1" = toggle ]; then
+if [ "$1" = toggle ] || [ "$1" = off ]; then
     if on; then
         kill -- "-$pid" 2>/dev/null || kill "$pid"   # its whole group: systemd-inhibit and the loop
         rm -f "$PIDFILE"
-    else
+        # Wait (at most 2 s) for it to exit, which is when logind drops the lock, so a suspend
+        # right after this isn't blocked by it (going past the lock needs an admin password).
+        n=0; while kill -0 "$pid" 2>/dev/null && [ $n -lt 40 ]; do sleep .05; n=$((n + 1)); done
+    elif [ "$1" = toggle ]; then
         # setsid: its own group, away from the bar's, so a bar restart leaves it running.
         setsid sh -c 'echo $$ > "$1"; shift; exec "$@"' sh "$PIDFILE" \
             systemd-inhibit --what=idle:sleep --who="Keep awake" --why="Turned on from the bar" --mode=block \
@@ -28,6 +33,7 @@ if [ "$1" = toggle ]; then
     fi
     pkill -RTMIN+9 -x waybar 2>/dev/null   # every bar redraws the button, one per screen
 fi
+[ "$1" = off ] && exit 0
 
 if on; then
     echo '{"alt": "activated", "class": "activated", "tooltip": "Keeping the laptop awake: no lock, screen-off or sleep while idle. Click to allow them."}'

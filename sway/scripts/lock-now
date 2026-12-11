@@ -1,0 +1,14 @@
+#!/bin/sh
+# alt+l (sway/includes/keybinds): lock now, then like macOS turn the screens off after 30 s on the
+# lock screen and sleep after 2 min. Any input resets both. keep-awake goes off so it can't block
+# them. The short timers come from a second swayidle that lives only as long as this lock; the main
+# one (sway/config) keeps its own timings and still handles before-sleep.
+hyprlock &
+lock=$!
+~/.config/waybar/scripts/keep-awake off
+swayidle timeout 30 'swaymsg "output * dpms off"' resume 'swaymsg "output * dpms on"' \
+    timeout 120 'systemctl suspend' &
+idle=$!
+wait "$lock"
+kill "$idle" 2>/dev/null
+swaymsg -q "output * dpms on"   # in case the lock ended while the screens were off

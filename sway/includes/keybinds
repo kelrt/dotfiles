@@ -5,7 +5,7 @@ bindsym $mod+Shift+q kill
 bindsym $mod+Shift+c reload
 bindsym $mod+Shift+e exec ~/.config/waybar/scripts/power-menu
 
-bindsym $win+l exec hyprlock
+bindsym $win+l exec ~/.config/sway/scripts/lock-now
 
 bindsym $mod+$left focus left
 bindsym $mod+$down focus down

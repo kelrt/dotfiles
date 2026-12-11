@@ -1,0 +1,22 @@
+#!/bin/sh
+# Thunar's "Set as lock screen" action: make a lock screen copy of an image and use it from now on.
+#   set-lockscreen FILE
+# The copy goes in ~/.config/hypr/lockscreen as a JPEG no bigger than the largest screen needs
+# (2560x1440, the monitor: it still covers it, keeps its shape and is never enlarged), quality 90.
+# hyprlock reads current.jpg, a link to the chosen copy, at every lock, so the choice lasts across
+# logins. A picture already in that folder only gets the link, so it isn't compressed twice.
+DIR="$HOME/.config/hypr/lockscreen"
+src=$(realpath -- "$1") || exit 1
+case $src in
+"$DIR"/*.jpg) out=$src ;;
+*)
+    name=$(basename -- "$src")
+    out="$DIR/${name%.*}.jpg"
+    # [0]: first frame only (animated webp). -auto-orient before -strip keeps phone photos upright.
+    magick "$src[0]" -auto-orient -resize '2560x1440^>' -background black -alpha remove -strip \
+        -quality 90 "jpg:$out.part" && mv -f -- "$out.part" "$out" ||
+        { notify-send "Lock screen" "Couldn't convert $name"; exit 1; }
+    ;;
+esac
+ln -sfn -- "$out" "$DIR/current.jpg"
+notify-send "Lock screen" "Now $(basename -- "$out") ($(du -h -- "$out" | cut -f1))"

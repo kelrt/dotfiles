@@ -64,12 +64,20 @@ input 1:1:AT_Translated_Set_2_keyboard {
 exec python3 ~/.config/waybar/reveal.py waybar -c ~/.config/waybar/config.jsonc -s ~/.config/waybar/style.css
 
 ### --- IDLE MANAGEMENT ---
+# Like macOS: the lock fades in, and for 5 s moving the mouse dismisses it without a password (this
+# idle lock only, not $win+l or lid close). The laptop screen dims 10 s before the screens go off.
 exec swayidle -w \
-    timeout 300 'pidof hyprlock || hyprlock &' \
+    timeout 300 'pidof hyprlock || hyprlock --grace 5 &' \
+    timeout 320 '~/.config/sway/scripts/idle-dim dim' \
+    resume '~/.config/sway/scripts/idle-dim undim' \
     timeout 330 'swaymsg "output * dpms off"' \
     resume 'swaymsg "output * dpms on"' \
     timeout 500 'systemctl suspend' \
     before-sleep 'pidof hyprlock || { hyprlock & sleep 1; }'
+
+# Closing the lid turns keep-awake off, so it doesn't carry on after the lid opens. logind suspends
+# on the lid even while keep-awake is on (unless a monitor is plugged in, when it ignores the lid).
+bindswitch --locked lid:on exec ~/.config/waybar/scripts/keep-awake off
 
     
 

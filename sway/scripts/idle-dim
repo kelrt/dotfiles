@@ -1,0 +1,21 @@
+#!/bin/sh
+# swayidle (sway/config): dim the laptop screen to half before it turns off, like macOS, and
+# bring it back on any input.
+#   idle-dim dim     fade to half the current brightness over about 0.5 s
+#   idle-dim undim   restore the brightness saved by dim
+# Halving can't brighten a screen that is already dim, as a fixed percentage could. Only eDP-1 has
+# a backlight; the external monitor stays as it is.
+case $1 in
+dim)
+    now=$(brightnessctl get) || exit 1
+    save=-s   # the first step saves the old value for undim
+    for step in 1 2 3 4 5 6 7 8 9 10; do
+        brightnessctl -q $save set $(( now - now * step / 20 ))
+        save=
+        sleep 0.05
+    done ;;
+undim)
+    brightnessctl -q -r ;;
+*)
+    echo "usage: idle-dim dim|undim" >&2; exit 2 ;;
+esac
