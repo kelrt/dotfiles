@@ -1,0 +1,71 @@
+#!/bin/sh
+# Every lock starts here: alt+l (sway/scripts/lock-now), and the idle lock and before-sleep in
+# sway/config. Like macOS, the lock shows only the date and clock until you press a key; then the
+# avatar and password box appear in the middle over a slightly blurred wallpaper, and 10 s without
+# a key hides them again.
+#   lock [hyprlock options]    lock; options such as --grace 5 go to hyprlock
+#   lock show|hide             from the swayidle below
+#   lock bg|avatar|pill|user|hint   for hypr/hyprlock.conf: what to draw in the current state
+# hyprlock 0.9.2 can't do this itself (only its password box fades, and only once you type). So a
+# swayidle that lives as long as the lock follows input and writes the state, and SIGUSR2 makes
+# hyprlock run those commands again. The wallpaper cross-fades to the blurred copy; the rest
+# appears at once. The password box is see-through over a pill image, so the pill can show
+# before you type. Generated images live in lockscreen/reveal.
+# Keys only: while locked, sway counts only keys and the lid as activity (seat idle_inhibit), so
+# a bumped mouse doesn't show the password box or turn the screens back on, and doesn't hold off
+# screen-off and sleep. The mouse itself still works, so the idle lock's grace still ends on a
+# mouse move.
+D=$HOME/.config/hypr/lockscreen
+G=$D/reveal
+SELF=$HOME/.config/hypr/lock
+STATE=${XDG_RUNTIME_DIR:-/tmp}/lock-reveal
+shown() { [ "$(cat "$STATE" 2>/dev/null)" = show ]; }
+blurred() { echo "$G/blur-$(basename "$(readlink -f "$D/current.jpg")")"; }
+
+case $1 in
+    show|hide)
+        [ "$(cat "$STATE" 2>/dev/null)" = "$1" ] && exit 0
+        echo "$1" > "$STATE"
+        pkill -USR2 -x hyprlock
+        exit 0 ;;
+    bg)     b=$(blurred); if shown && [ -f "$b" ]; then echo "$b"; else echo "$D/current.jpg"; fi; exit 0 ;;
+    avatar) if shown; then echo "$D/lockscreen_pfp.png"; else echo "$G/blank.png"; fi; exit 0 ;;
+    pill)   if shown; then echo "$G/pill.png"; else echo "$G/blank.png"; fi; exit 0 ;;
+    user)   if shown; then echo "$USER"; else echo; fi; exit 0 ;;
+    hint)   if shown; then echo "Touch the fingerprint reader or enter your password"; else echo; fi; exit 0 ;;
+esac
+
+mkdir -p "$G"
+[ -f "$G/blank.png" ] || magick -size 1x1 xc:none "PNG32:$G/blank.png"
+[ -f "$G/pill.png" ] || magick -size 200x32 'xc:rgba(255,255,255,0.2)' "PNG32:$G/pill.png"
+echo hide > "$STATE"
+hyprlock "$@" &
+lock=$!
+
+# However the lock ends, put back what this changed. Every source is sway's default. Touchpads
+# count as "pointer": sway 1.11 refuses "touchpad" although its man page lists it.
+watch=
+cleanup() {
+    [ -n "$watch" ] && kill "$watch" 2>/dev/null
+    swaymsg -q seat seat0 idle_inhibit keyboard pointer touch tablet_pad tablet_tool switch
+    rm -f "$STATE"
+}
+trap cleanup EXIT
+trap 'exit 1' INT TERM HUP
+
+# The blurred copy: made once per picture, again if the picture file changes. Until it exists the
+# reveal just skips the blur.
+src=$(readlink -f "$D/current.jpg"); b=$(blurred)
+if [ ! "$b" -nt "$src" ]; then
+    { nice magick "$src" -blur 0x4 -quality 90 "JPG:$b.part" && mv "$b.part" "$b"; } &
+fi
+
+# With --grace, wait it out first: until then a key or a mouse move unlocks, and the blur
+# shouldn't start on the way out.
+[ "$1" = --grace ] && sleep "$2"
+kill -0 "$lock" 2>/dev/null || exit 0
+
+swaymsg -q seat seat0 idle_inhibit keyboard switch
+swayidle timeout 1 true resume "$SELF show" timeout 10 "$SELF hide" &
+watch=$!
+wait "$lock"
